@@ -15,86 +15,89 @@ export const useCategories = () => {
     setLoading(true);
     try {
       const response = await api.categories.getAll();
-      if (response.success) {
-        setCategories(response.data);
-      }
+      if (response.success) setCategories(response.data);
     } catch (error) {
       toast.error("Failed to load categories.");
-      console.error(error)
+      console.error(error);
     } finally {
       setLoading(false);
     }
   }, [token]);
 
   useEffect(() => {
-    const task = setTimeout(() => {
-      fetchCategories();
-    }, 0);
-
+    const task = setTimeout(() => fetchCategories(), 0);
     return () => clearTimeout(task);
   }, [fetchCategories]);
 
+  // ✅ Returns the created category object on success, throws on failure
   const createCategory = async (formData) => {
     try {
       const response = await api.categories.create(formData);
-      if (response.success) {
-        toast.success("Category created successfully!");
-        fetchCategories();
-        return true;
-      } else {
-        toast.error(response.message || "Failed to create category.");
-        return false;
+      if (!response?.success) {
+        throw new Error(response?.message || "Failed to create category.");
       }
+      fetchCategories();
+      return response.data; // 👈 return the actual category
     } catch (error) {
-      toast.error("Network error. Please try again.");
-      console.error(error)
-      return false;
+      console.error("createCategory failed:", error);
+      // Re-throw so the caller decides whether to show a toast or handle it
+      throw error;
     }
   };
 
+  // ✅ Returns the updated category object, throws on failure
   const updateCategory = async (id, formData) => {
     try {
       const response = await api.categories.update(id, formData);
-      if (response.success) {
-        toast.success("Category updated successfully!");
-        fetchCategories();
-        return true;
-      } else {
-        toast.error(response.message || "Failed to update category.");
-        return false;
+      if (!response?.success) {
+        throw new Error(response?.message || "Failed to update category.");
       }
+      fetchCategories();
+      return response.data; // 👈 return the actual category
     } catch (error) {
-      toast.error("Network error. Please try again.");
-      console.error(error)
-      return false;
+      console.error("updateCategory failed:", error);
+      throw error;
     }
   };
 
-  const deleteCategory = async (id) => {
+  // ✅ Accepts { reason }, forwards to API, returns true on success
+  const deleteCategory = async (id, { reason } = {}) => {
     try {
-      const response = await api.categories.delete(id);
-      if (response.success) {
-        toast.success("Category deleted successfully!");
-        fetchCategories();
-        return true;
-      } else {
-        toast.error(response.message || "Failed to delete category.");
-        return false;
+      const response = await api.categories.delete(id, { reason });
+
+      // apiFetch may return the body OR throw — handle both
+      if (!response?.success) {
+        const err = new Error(
+          response?.message || "Failed to delete category.",
+        );
+        err.code = "DELETE_BLOCKED";
+        err.status = response?.status;
+        throw err;
       }
+
+      fetchCategories();
+      return true;
     } catch (error) {
-      toast.error("Network error. Please try again.");
-      console.error(error)
-      return false;
+      console.error("deleteCategory failed:", error);
+      // Normalize so the caller always gets .message
+      if (!error.message) error.message = "Failed to delete category.";
+      throw error;
     }
   };
 
   const filteredCategories = categories.filter((c) =>
-    c.name.toLowerCase().includes(search.toLowerCase())
+    c.name.toLowerCase().includes(search.toLowerCase()),
   );
 
-  const totalPages = Math.max(1, Math.ceil(filteredCategories.length / itemsPerPage));
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredCategories.length / itemsPerPage),
+  );
   const startIndex = ((Number(currentPage) || 1) - 1) * itemsPerPage;
-  const paginated = filteredCategories.slice(startIndex, startIndex + itemsPerPage);
+  const paginated = filteredCategories.slice(
+    startIndex,
+    startIndex + itemsPerPage,
+  );
 
   return {
     categories: paginated,

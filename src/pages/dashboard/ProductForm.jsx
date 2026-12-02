@@ -39,6 +39,7 @@ const ProductForm = () => {
       name: "",
       description: "",
       category_id: "",
+      subcategory_id: "",
       sku: "",
       stock_quantity: 0,
       status: "active",
@@ -56,6 +57,7 @@ const ProductForm = () => {
           name: "",
           description: "",
           category_id: "",
+          subcategory_id: "",
           sku: "",
           stock_quantity: 0,
           status: "active",
@@ -100,6 +102,7 @@ const ProductForm = () => {
               name: response.data.name,
               description: response.data.description || "",
               category_id: response.data.category_id,
+              subcategory_id: response.data.subcategory_id || "",
               sku: response.data.sku,
               stock_quantity: response.data.stock_quantity,
               status: response.data.status,
@@ -131,6 +134,12 @@ const ProductForm = () => {
       loadProduct();
     }
   }, [id, isEditMode]);
+
+    // 👇 NEW: derived list — no extra network call
+  const selectedCategory = categories.find(
+    (c) => c.id === safeFormData.category_id,
+  );
+  const subcategories = selectedCategory?.subcategories || [];
 
   const handleDragOver = (e) => {
     e.preventDefault();
@@ -215,7 +224,17 @@ const ProductForm = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+
+    if (name === "category_id") {
+      // Reset subcategory_id when category changes
+      setFormData((prev) => ({
+        ...prev,
+        category_id: value,
+        subcategory_id: "",
+      }));
+    } else {
+      setFormData((prev) => ({ ...prev, [name]: value }));
+    }
   };
 
   const handleImageChange = (e) => {
@@ -274,6 +293,7 @@ const ProductForm = () => {
     formDataObj.append("name", safeFormData.name);
     formDataObj.append("description", safeFormData.description);
     formDataObj.append("category_id", safeFormData.category_id);
+    formDataObj.append("subcategory_id", safeFormData.subcategory_id || "");
     formDataObj.append("sku", safeFormData.sku);
     formDataObj.append("stock_quantity", safeFormData.stock_quantity);
     formDataObj.append("status", safeFormData.status);
@@ -418,11 +438,13 @@ const ProductForm = () => {
                   className={`w-full rounded-lg border px-4 py-2 text-sm outline-none focus:border-[#C3110C] ${isDark ? "border-[#2A2A2A] bg-[#1A1A1A] text-white" : "border-gray-300 bg-white text-gray-900"}`}
                 >
                   <option value="">Select Category</option>
-                  {categories.map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.name} {cat.is_active ? "" : "(Inactive - Hidden)"}
-                    </option>
-                  ))}
+                  {categories
+                    .filter((c) => !c.parent_id)
+                    .map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.name} {cat.is_active ? "" : "(Inactive - Hidden)"}
+                      </option>
+                    ))}
                 </select>
 
                 {safeFormData.category_id &&
@@ -434,6 +456,48 @@ const ProductForm = () => {
                       ⚠️ <strong>Warning:</strong> This category is currently{" "}
                       <strong>Inactive</strong>. Products placed here will NOT
                       be visible to customers on the website.
+                    </div>
+                  )}
+              </div>
+              {/* 👇 NEW: Subcategory dropdown — only shown when the selected category has children */}
+              <div>
+                <label
+                  className={`block text-sm font-medium mb-1 ${isDark ? "text-gray-300" : "text-gray-700"}`}
+                >
+                  Subcategory
+                </label>
+                <select
+                  name="subcategory_id"
+                  value={safeFormData.subcategory_id}
+                  onChange={handleChange}
+                  disabled={
+                    !safeFormData.category_id || subcategories.length === 0
+                  }
+                  className={`w-full rounded-lg border px-4 py-2 text-sm outline-none focus:border-[#C3110C] disabled:opacity-50 disabled:cursor-not-allowed ${isDark ? "border-[#2A2A2A] bg-[#1A1A1A] text-white" : "border-gray-300 bg-white text-gray-900"}`}
+                >
+                  <option value="">
+                    {!safeFormData.category_id
+                      ? "Select a category first"
+                      : subcategories.length === 0
+                        ? "No subcategories"
+                        : "Select Subcategory (optional)"}
+                  </option>
+                  {subcategories.map((sub) => (
+                    <option key={sub.id} value={sub.id}>
+                      {sub.name} {sub.is_active ? "" : "(Inactive - Hidden)"}
+                    </option>
+                  ))}
+                </select>
+                {safeFormData.subcategory_id &&
+                  subcategories.find(
+                    (s) => s.id === safeFormData.subcategory_id,
+                  )?.is_active === false && (
+                    <div
+                      className={`mt-2 p-3 rounded-lg text-xs border ${isDark ? "bg-yellow-900/20 text-yellow-200 border-yellow-700/50" : "bg-yellow-50 text-yellow-800 border-yellow-200"}`}
+                    >
+                      ⚠️ <strong>Warning:</strong> This subcategory is currently{" "}
+                      <strong>Inactive</strong>. Products placed here will NOT
+                      be visible to customers.
                     </div>
                   )}
               </div>

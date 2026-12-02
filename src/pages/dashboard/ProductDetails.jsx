@@ -353,7 +353,12 @@ const ProductDetails = () => {
             <p
               className={`mt-4 text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}
             >
-              Category: {product.Category?.name || "Uncategorized"}
+              Category: {product.category?.name || "Uncategorized"}
+            </p>
+            <p
+              className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}
+            >
+              Subcategory: {product.subcategory?.name || "No Subcategory"}
             </p>
 
             {/* Add inside the Product Info Card */}
