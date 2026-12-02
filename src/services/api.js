@@ -125,7 +125,7 @@ export const api = {
       apiFetch("/categories", { method: "POST", body: formData }),
     update: (id, formData) =>
       apiFetch(`/categories/${id}`, { method: "PUT", body: formData }),
-    delete: (id) => apiFetch(`/categories/${id}`, { method: "DELETE" }),
+    delete: (id, { reason } = {}) => apiFetch(`/categories/${id}`, { method: "DELETE", body: reason ? { reason } : undefined }),
   },
 
   // Products

@@ -294,12 +294,15 @@ const Products = () => {
     },
     {
       key: "category",
-      label: "Category",
+      label: "Category / Subcategory",
       render: (row) => (
         <span
           className={`text-sm ${isDark ? "text-gray-300" : "text-gray-600"}`}
         >
-          {row.Category?.name || "Uncategorized"}
+          {row.category?.name || "Uncategorized"}
+          <p className="text-xs text-gray-500 dark:text-gray-400">
+            {row.subcategory?.name || "No Subcategory"}
+          </p>
         </span>
       ),
     },
