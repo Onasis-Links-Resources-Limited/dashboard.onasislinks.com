@@ -1,0 +1,269 @@
+
+.reindeer-sky {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+  isolation: isolate;
+}
+
+/* Each flight has its own timing and direction */
+.reindeer-flight {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  opacity: 0;
+  animation: reindeer-fly-ltr 24s linear infinite;
+  will-change: transform, opacity;
+}
+
+.reindeer-flight.ltr {
+  animation-name: reindeer-fly-ltr;
+}
+
+.reindeer-flight.rtl {
+  animation-name: reindeer-fly-rtl;
+}
+
+/* Different sizes */
+.reindeer-flight.large {
+  --flight-width: clamp(260px, 46vw, 540px);
+}
+
+.reindeer-flight.medium {
+  --flight-width: clamp(190px, 32vw, 380px);
+}
+
+.reindeer-flight.small {
+  --flight-width: clamp(140px, 22vw, 260px);
+}
+
+/* Image and flying effects */
+.reindeer-flight-inner {
+  position: relative;
+  width: var(--flight-width);
+  margin-left: -600px;
+  animation: reindeer-bob 3s ease-in-out infinite;
+}
+
+/* Flip the complete scene for right-to-left flights */
+.reindeer-flight.rtl .reindeer-flight-inner {
+  margin-left: 0;
+  margin-right: -600px;
+  margin-left: auto;
+  transform: scaleX(-1);
+}
+
+.reindeer-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  user-select: none;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.16));
+}
+
+/* Gifts flying behind Santa */
+.reindeer-gifts {
+  position: absolute;
+  left: -10%;
+  top: 50%;
+  width: 120%;
+  height: 60%;
+  pointer-events: none;
+}
+
+.gift {
+  position: absolute;
+  display: block;
+  font-size: clamp(14px, 2vw, 26px);
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.15));
+  animation: gift-float 2.8s ease-in-out infinite;
+}
+
+.gift-one {
+  left: 5%;
+  top: 5%;
+  animation-delay: -0.4s;
+}
+
+.gift-two {
+  left: 25%;
+  top: 45%;
+  animation-delay: -1.2s;
+}
+
+.gift-three {
+  left: 50%;
+  top: 0;
+  animation-delay: -2s;
+}
+
+.gift-four {
+  left: 75%;
+  top: 50%;
+  animation-delay: -0.8s;
+}
+
+/* Sparkles */
+.reindeer-sparkles {
+  position: absolute;
+  inset: 0;
+  color: #facc15;
+  font-size: 20px;
+}
+
+.reindeer-sparkles span {
+  position: absolute;
+  animation: sparkle 2s ease-in-out infinite;
+}
+
+.reindeer-sparkles span:nth-child(1) {
+  left: 15%;
+  top: 15%;
+}
+
+.reindeer-sparkles span:nth-child(2) {
+  left: 35%;
+  top: 65%;
+  animation-delay: -0.6s;
+}
+
+.reindeer-sparkles span:nth-child(3) {
+  left: 70%;
+  top: 20%;
+  animation-delay: -1.2s;
+}
+
+.reindeer-sparkles span:nth-child(4) {
+  left: 85%;
+  top: 75%;
+  animation-delay: -1.7s;
+}
+
+/* Left to right */
+@keyframes reindeer-fly-ltr {
+  0% {
+    transform: translate3d(-650px, 0, 0);
+    opacity: 0;
+  }
+
+  6% {
+    opacity: 1;
+  }
+
+  30% {
+    transform: translate3d(25vw, -30px, 0);
+    opacity: 1;
+  }
+
+  65% {
+    transform: translate3d(70vw, 20px, 0);
+    opacity: 1;
+  }
+
+  94% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate3d(calc(100vw + 650px), -20px, 0);
+    opacity: 0;
+  }
+}
+
+/* Right to left */
+@keyframes reindeer-fly-rtl {
+  0% {
+    transform: translate3d(calc(100vw + 650px), 0, 0);
+    opacity: 0;
+  }
+
+  6% {
+    opacity: 1;
+  }
+
+  30% {
+    transform: translate3d(75vw, 30px, 0);
+    opacity: 1;
+  }
+
+  65% {
+    transform: translate3d(25vw, -20px, 0);
+    opacity: 1;
+  }
+
+  94% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate3d(-650px, 20px, 0);
+    opacity: 0;
+  }
+}
+
+/* Gentle flight motion */
+@keyframes reindeer-bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -10px;
+  }
+}
+
+/* Presents drifting in different directions */
+@keyframes gift-float {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(-10deg);
+  }
+
+  50% {
+    transform: translate(18px, -20px) rotate(15deg);
+  }
+}
+
+/* Sparkles */
+@keyframes sparkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    scale: 0.7;
+  }
+
+  50% {
+    opacity: 1;
+    scale: 1.3;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .reindeer-flight,
+  .reindeer-flight-inner,
+  .gift,
+  .reindeer-sparkles span {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}
+
+/* Smaller screens */
+@media (max-width: 640px) {
+  .reindeer-flight.large {
+    --flight-width: 300px;
+  }
+
+  .reindeer-flight.medium {
+    --flight-width: 230px;
+  }
+
+  .reindeer-flight.small {
+    --flight-width: 160px;
+  }
+}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
@@ -24,6 +24,18 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
   const { theme } = useTheme();
   const isDark = theme === "dark"; // ✅ Get isDark flag
   const location = useLocation();
+  const [isChristmas, setIsChristmas] = useState(new Date().getMonth() === 11);
+
+  useEffect(() => {
+    const checkChristmas = () => {
+      setIsChristmas(new Date().getMonth() === 11);
+    };
+
+    // Recheck periodically in case the app stays open across months
+    const interval = setInterval(checkChristmas, 60 * 60 * 1000);
+
+    return () => clearInterval(interval);
+  }, []);
   const navigate = useNavigate();
   const [expandedMenus, setExpandedMenus] = useState({});
 
@@ -130,28 +142,37 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
         {/* Logo */}
         <div
           className={`
-          flex items-center h-16 px-4 border-b ${isDark ? "border-[#2A2A2A]" : "border-gray-200"}
-          ${!isOpen && "lg:justify-center"}
-        `}
+    flex items-center h-16 px-4 border-b
+    ${isDark ? "border-[#2A2A2A]" : "border-gray-200"}
+    ${!isOpen && "lg:justify-center"}
+  `}
         >
           {isOpen ? (
-            <div className="flex items-center justify-center mx-auto gap-3 p-2">
-              {isDark ? (
-                <img
-                  src="/images/logo-dark.png"
-                  alt="Onasis Admin Logo"
-                  className="w-full h-10"
-                />
-              ) : (
-                <img
-                  src="/images/logo.png"
-                  alt="Onasis Admin Logo"
-                  className="w-full h-10"
-                />
-              )}
+            <div className="flex items-center justify-center mx-auto">
+              <img
+                src={
+                  isChristmas
+                    ? isDark
+                      ? "/images/logo-dark-christmas.png"
+                      : "/images/logo-christmas.png"
+                    : isDark
+                      ? "/images/logo-dark.png"
+                      : "/images/logo.png"
+                }
+                alt="Onasis Admin Logo"
+                className="w-full h-12 object-contain"
+              />
             </div>
           ) : (
-            <img src="/images/logo3.png" alt="Onasis Admin Logo" className="" />
+            <img
+              src={
+                isChristmas
+                  ? "/images/logo3-christmas.png"
+                  : "/images/logo3.png"
+              }
+              alt="Onasis Admin Logo"
+              className="h-12 w-full object-contain"
+            />
           )}
         </div>
 

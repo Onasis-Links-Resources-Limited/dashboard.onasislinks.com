@@ -10,6 +10,7 @@ import RecentQuotes from "./RecentQuotes";
 
 import DashboardSkeleton from "../../components/dashboard/DashboardSkeleton";
 import WelcomeCelebration from "../../components/dashboard/WelcomeCelebration";
+import SeasonalCelebration from "../../components/dashboard/SeasonalCelebration";
 
 const Dashboard = () => {
   const { theme } = useTheme();
@@ -64,6 +65,7 @@ const Dashboard = () => {
       "
     >
       <WelcomeCelebration />
+      <SeasonalCelebration />
       <main>
         <div
           className="

@@ -23,6 +23,122 @@ import {
   subscribeToPush,
 } from "../../libs/push";
 
+// Add near the top of the file
+const SEASONS = [
+  {
+    match: (d) => d.getMonth() === 11 && d.getDate() <= 26, // Dec 1–26
+    label: "Christmas",
+    moods: [
+      "The season of giving — let's make it a great one.",
+      "Tis' the season to close some deals.",
+      "Warm cocoa in one hand, dashboard in the other.",
+      "Santa's checking his list — we're checking inventory.",
+    ],
+    emoji: "🎄",
+  },
+  {
+    match: (d) => d.getMonth() === 11 && d.getDate() > 26, // Dec 27–31
+    label: "Season",
+    moods: [
+      "Wrapping up the year — finish strong.",
+      "End-of-year push: last few tasks, then rest.",
+      "Countdown to the new year is on.",
+    ],
+    emoji: "🥂",
+  },
+  {
+    match: (d) => d.getMonth() === 0 && d.getDate() === 1, // Jan 1
+    label: "New Year",
+    moods: [
+      "New year, new goals. Let's go.",
+      "Fresh slate, big plans. What's first today?",
+      "2026 starts now — make it count.",
+    ],
+    emoji: "🎉",
+  },
+  {
+    match: (d) => d.getMonth() === 0 && d.getDate() > 1, // Jan 2–31
+    label: "New Year",
+    moods: [
+      "Fresh start energy — carry it through the month.",
+      "Resolutions still alive? Let's keep them that way.",
+    ],
+    emoji: "✨",
+  },
+  {
+    match: (d) => d.getMonth() === 1 && d.getDate() <= 14, // Feb 1–14
+    label: "Valentine's",
+    moods: [
+      "Love what you do — and who you do it with.",
+      "Spread a little kindness today.",
+    ],
+    emoji: "❤️",
+  },
+  {
+    match: (d) => d.getMonth() === 2 && d.getDate() >= 17, // Mar 17+ (St. Patrick's)
+    label: "Spring",
+    moods: [
+      "Spring is here — fresh starts all around.",
+      "New season, new wins.",
+    ],
+    emoji: "🌷",
+  },
+  {
+    match: (d) => d.getMonth() === 3 && d.getDate() <= 30, // April (Easter window)
+    label: "Easter",
+    moods: [
+      "Hop into a productive week.",
+      "Spring is in full swing — let's make it count.",
+    ],
+    emoji: "🐣",
+  },
+  {
+    match: (d) => d.getMonth() === 4 || d.getMonth() === 5, // May–June
+    label: "Mid-year",
+    moods: [
+      "Halfway through the year — stay sharp.",
+      "Summer's almost here. Finish the sprint strong.",
+    ],
+    emoji: "☀️",
+  },
+  {
+    match: (d) => d.getMonth() === 6 || d.getMonth() === 7, // July–August
+    label: "Summer",
+    moods: [
+      "Hot outside, cool inside. Let's get to work.",
+      "Mid-summer hustle — keep the momentum.",
+    ],
+    emoji: "🌊",
+  },
+  {
+    match: (d) => d.getMonth() === 8, // September
+    label: "Autumn",
+    moods: [
+      "Back-to-business season — let's go.",
+      "Cooler days, warmer goals.",
+    ],
+    emoji: "🍂",
+  },
+  {
+    match: (d) => d.getMonth() === 9, // October
+    label: "Autumn",
+    moods: [
+      "Pumpkin-spice productivity — the best kind.",
+      "Spooky season, serious work.",
+    ],
+    emoji: "🎃",
+  },
+  {
+    match: (d) => d.getMonth() === 10, // November
+    label: "Thanksgiving",
+    moods: [
+      "Grateful for the team — let's keep building.",
+      "A season of thanks and steady progress.",
+    ],
+    emoji: "🍁",
+  },
+];
+
 const Header = ({ toggleSidebar }) => {
   const { user, logout, updateUserAvatar } = useAuth();
   const navigate = useNavigate();
@@ -127,24 +243,56 @@ const Header = ({ toggleSidebar }) => {
   };
 
   const getGreeting = () => {
-    const hour = new Date().getHours();
-    if (hour < 12)
+    const now = new Date();
+    const hour = now.getHours();
+
+    let timeOfDay;
+    if (hour < 12) timeOfDay = "Good Morning";
+    else if (hour < 17) timeOfDay = "Good Afternoon";
+    else if (hour < 21) timeOfDay = "Good Evening";
+    else timeOfDay = "Good Night";
+
+    const season = SEASONS.find((s) => s.match(now));
+    if (!season) {
+      // Fallback to the previous time-of-day copy
+      if (hour < 12)
+        return {
+          text: timeOfDay,
+          mood: "Rise and shine! Ready to make today great?",
+          emoji: "",
+        };
+      if (hour < 17)
+        return {
+          text: timeOfDay,
+          mood: "Halfway through! Keep up the great work.",
+          emoji: "",
+        };
+      if (hour < 21)
+        return {
+          text: timeOfDay,
+          mood: "Winding down? Just a few more tasks!",
+          emoji: "",
+        };
       return {
-        text: "Good Morning",
-        mood: "Rise and shine! Ready to make today great?",
+        text: timeOfDay,
+        mood: "Get some rest, you have earned it!",
+        emoji: "",
       };
-    if (hour < 17)
-      return {
-        text: "Good Afternoon",
-        mood: "Halfway through! Keep up the great work.",
-      };
-    if (hour < 21)
-      return {
-        text: "Good Evening",
-        mood: "Winding down? Just a few more tasks!",
-      };
-    return { text: "Good Night", mood: "Get some rest, you have earned it!" };
+    }
+
+    // Pick a stable mood per day so it doesn't flicker each render
+    const daySeed =
+      now.getFullYear() * 1000 + now.getMonth() * 100 + now.getDate();
+    const mood = season.moods[daySeed % season.moods.length];
+
+    return {
+      text: timeOfDay,
+      mood,
+      emoji: season.emoji,
+      season: season.label,
+    };
   };
+
   const greeting = getGreeting();
 
   // console.log("Unread notifications count:", unreadCount);
@@ -195,6 +343,7 @@ const Header = ({ toggleSidebar }) => {
               className={`text-lg font-semibold ${isDark ? "text-white" : "text-gray-900"}`}
             >
               {user?.first_name ? `${user.first_name}` : user.role}
+              {greeting.emoji && <span className="ml-1.5">{greeting.emoji}</span>}
             </span>
           </div>
           <span
