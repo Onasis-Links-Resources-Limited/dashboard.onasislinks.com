@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { Mail, Lock, LogIn, Eye, EyeOff } from "lucide-react";
+import FestiveBackdrop from "../../components/common/FestiveBackdrop";
+import Reindeer from "../../components/common/Reindeer";
 
 const Login = () => {
   const { login, user } = useAuth();
@@ -14,6 +16,17 @@ const Login = () => {
     password: "",
     remember: false,
   });
+  const [isChristmas, setIsChristmas] = useState(new Date().getMonth() === 11);
+
+  useEffect(() => {
+    const checkChristmas = () => {
+      setIsChristmas(new Date().getMonth() === 11);
+    };
+
+    const interval = setInterval(checkChristmas, 60 * 60 * 1000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   // Redirect if already logged in
   useEffect(() => {
@@ -38,6 +51,12 @@ const Login = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-[#0a0a0a] via-[#140a08] to-[#1a0a08] px-4 relative overflow-hidden">
+      {/* Festive backdrop (snow + ambient) — behind everything */}
+      <FestiveBackdrop />
+
+      {/* Reindeer flying across */}
+      <Reindeer />
+
       {/* Animated background pattern */}
       <div className="absolute inset-0">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDM0djItSDI0di0yaDEyek0zNiAyNHYySDI0di0yaDEyeiIvPjwvZz48L2c+PC9zdmc+')] opacity-50"></div>
@@ -49,11 +68,17 @@ const Login = () => {
         {/* Login Card */}
         <div className="bg-white/5 backdrop-blur-xl rounded-2xl shadow-2xl p-8 border border-white/10">
           <div className="flex items-center justify-center w-full mb-6">
-            <img src="/images/logo3.png" alt="logo" className="h-16"/>
+            <img
+              src={
+                isChristmas
+                  ? "/images/logo3-christmas.png"
+                  : "/images/logo3.png"
+              }
+              alt="Onasis Links Logo"
+              className="h-16 w-auto object-contain"
+            />
             <div className="">
-              <h2 className="text-xl font-bold text-white">
-                Welcome Back
-              </h2>
+              <h2 className="text-xl font-bold text-white">Welcome Back</h2>
               <p className="text-sm text-gray-400">
                 Sign in to manage your dashboard
               </p>

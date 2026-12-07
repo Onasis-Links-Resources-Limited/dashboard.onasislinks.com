@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Header from './Header';
 import { useTheme } from '../../context/ThemeContext';
+import FestiveBackdrop from '../common/FestiveBackdrop';
 
 const DashboardLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -12,6 +13,7 @@ const DashboardLayout = () => {
     <div className={`flex h-screen overflow-hidden ${
       theme === 'dark' ? 'bg-[#0a0a0a]' : 'bg-gray-50'
     }`}>
+       <FestiveBackdrop />
       {/* Sidebar */}
       <Sidebar isOpen={sidebarOpen} setIsOpen={setSidebarOpen} />
 

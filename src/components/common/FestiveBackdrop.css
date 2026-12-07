@@ -1,0 +1,196 @@
+
+.festive-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+}
+
+/* Keep the background behind application content */
+.festive-backdrop,
+.festive-backdrop * {
+  pointer-events: none;
+}
+
+/* Ambient festive lighting */
+.festive-ambient {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.ambient-orb {
+  position: absolute;
+  width: min(65vw, 650px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0.45;
+  animation: ambient-drift 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.orb-red {
+  top: -35%;
+  left: -20%;
+  background: radial-gradient(
+    circle,
+    rgba(220, 38, 38, 0.16),
+    transparent 70%
+  );
+}
+
+.orb-blue {
+  right: -25%;
+  bottom: -35%;
+  background: radial-gradient(
+    circle,
+    rgba(59, 130, 246, 0.15),
+    transparent 70%
+  );
+  animation-delay: -8s;
+}
+
+.orb-green {
+  top: 35%;
+  left: 40%;
+  background: radial-gradient(
+    circle,
+    rgba(16, 185, 129, 0.08),
+    transparent 70%
+  );
+  animation-delay: -15s;
+}
+
+.is-light .ambient-orb {
+  opacity: 0.28;
+}
+
+/* Snow */
+.snow-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.snowflake {
+  position: absolute;
+  top: -10px;
+  display: block;
+  border-radius: 50%;
+  background: var(--snow-color, #fff);
+  animation: snowfall linear infinite;
+  will-change: transform;
+}
+
+.is-dark {
+  --snow-color: rgba(255, 255, 255, 0.9);
+}
+
+.is-light {
+  --snow-color: rgba(100, 125, 165, 0.65);
+}
+
+/* Shooting stars */
+.shooting-stars {
+  position: absolute;
+  inset: 0;
+}
+
+.shooting-star {
+  position: absolute;
+  width: 160px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.95),
+    transparent
+  );
+  box-shadow: 0 0 12px rgba(180, 220, 255, 0.7);
+  transform: rotate(25deg);
+  opacity: 0;
+  animation: shooting-star linear infinite;
+}
+
+.is-light .shooting-star {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(100, 125, 165, 0.8),
+    transparent
+  );
+  box-shadow: 0 0 8px rgba(100, 125, 165, 0.2);
+}
+
+/* Bottom frost */
+.festive-horizon {
+  position: absolute;
+  inset: auto 0 0;
+  height: 140px;
+  background: linear-gradient(
+    to top,
+    rgba(190, 220, 255, 0.08),
+    transparent
+  );
+}
+
+.is-light .festive-horizon {
+  background: linear-gradient(
+    to top,
+    rgba(190, 220, 255, 0.2),
+    transparent
+  );
+}
+
+/* Animations */
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -5vh, 0);
+  }
+
+  50% {
+    transform: translate3d(
+      calc(var(--snow-sway) * 0.5),
+      50vh,
+      0
+    );
+  }
+
+  100% {
+    transform: translate3d(
+      var(--snow-sway),
+      110vh,
+      0
+    );
+  }
+}
+
+@keyframes shooting-star {
+  0%,
+  85% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(25deg);
+  }
+
+  88% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(350px, 220px, 0) rotate(25deg);
+  }
+}
+
+@keyframes ambient-drift {
+  from {
+    transform: translate3d(-4%, -3%, 0) scale(1);
+  }
+
+  to {
+    transform: translate3d(5%, 6%, 0) scale(1.12);
+  }
+}
